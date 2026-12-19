@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rommé</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;padding:16px;color:#fff;background:radial-gradient(circle at top,#1e7d50,#083b27 72%);min-height:100vh}
+main{max-width:640px;margin:auto}
+header{text-align:center;padding:12px 0 18px}
+.suits{font-size:25px;letter-spacing:9px}.red{color:#ff6262}
+h1{font-size:40px;margin:3px 0;letter-spacing:2px}
+.sub{color:#cdeedd}
+.card{background:#fff;color:#17211b;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 14px 32px rgba(0,0,0,.3)}
+h2{margin:0 0 14px}
+.row{display:flex;gap:8px}
+input,select{width:100%;padding:13px;border:2px solid #dbe5de;border-radius:13px;font-size:16px;background:#fff;outline:none}
+input:focus,select:focus{border-color:#178a52}
+button{border:0;border-radius:13px;padding:13px 16px;background:#178a52;color:#fff;font-weight:850;font-size:16px;cursor:pointer}
+button:active{transform:scale(.98)}
+.secondary{background:#e8f1eb;color:#14532d}.danger{background:#fee2e2;color:#991b1b}
+.full{width:100%;margin-top:15px}
+.player{border:2px solid #e2eae4;border-radius:17px;padding:14px;margin-top:11px}
+.playerTop{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center}
+.rank{width:36px;height:36px;border-radius:50%;background:#e8f1eb;display:grid;place-items:center;font-weight:900}
+.first{background:#facc15}
+.name{font-size:19px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:13px;color:#6b7a6f;margin-top:2px}
+.total{font-size:29px;font-weight:950;color:#0f6b3e}
+details{margin-top:12px;background:#f4f8f5;border-radius:14px;padding:12px}
+summary{font-weight:900;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.rule{padding:13px 0;border-bottom:1px solid #dfe8e1}
+.rule:last-child{border:0}
+.rule label{font-weight:850;display:block;margin-bottom:7px}
+.help{font-size:14px;line-height:1.45;color:#5d6d61;margin-top:7px}
+.help b{color:#14532d}
+.scoreBox{border:2px solid #e2eae4;border-radius:17px;padding:14px;margin-top:11px}
+.scoreGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.scoreGrid label{font-size:13px;font-weight:800;color:#5d6d61}
+.scoreGrid input{margin-top:5px;text-align:center}
+.check{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-weight:750}
+.check input{width:21px;height:21px;flex:0 0 auto;accent-color:#178a52}
+.check small{display:block;color:#6b7a6f;font-weight:500;line-height:1.4;margin-top:2px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 6px;text-align:center;border-bottom:1px solid #e2eae4}
+th:first-child,td:first-child{text-align:left;color:#6b7a6f}
+.empty{text-align:center;color:#7a877e;padding:14px}
+.hidden{display:none}
+.dealer{background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:900}
+.values{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.values div{background:#eef6f1;padding:11px;border-radius:12px;font-weight:750}
+p,li{color:#46534a;line-height:1.55}
+.preview{background:#ecfdf5;border-radius:12px;padding:11px;margin-top:12px;font-weight:800;color:#14532d}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="suits">♠ <span class="red">♥</span> ♣ <span class="red">♦</span></div>
+<h1>ROMMÉ</h1>
+<div class="sub">Spieler · Regeln · Punkte</div>
+</header>
+
+<section class="card">
+<h2>Spieler und ihre Regeln</h2>
+<div class="row">
+<input id="newName" placeholder="Spielername" maxlength="20">
+<button id="add">Hinzufügen</button>
+</div>
+<div id="players"></div>
+</section>
+
+<section class="card hidden" id="roundCard">
+<h2 id="roundTitle">Runde 1</h2>
+
+<label><b>Wer hat die Runde gewonnen?</b></label>
+<select id="winner" style="margin-top:7px"></select>
+<div class="help">Der Gewinner bekommt normalerweise <b>0 Punkte</b>. Alle anderen bekommen ihre Restkarten als Punkte.</div>
+
+<label class="check">
+<input type="checkbox" id="hand">
+<span>Hand-Rommé
+<small>Der Gewinner hat alles in einem Zug ausgelegt, ohne vorher etwas gelegt zu haben. Was dann passiert, hängt von den Regeln jedes Spielers ab.</small></span>
+</label>
+
+<div id="scores"></div>
+<div class="preview" id="preview"></div>
+<button class="full" id="saveRound">Runde speichern</button>
+<div class="actions">
+<button class="secondary" id="undo">Letzte Runde löschen</button>
+<button class="danger" id="reset">Punkte zurücksetzen</button>
+</div>
+</section>
+
+<section class="card hidden" id="historyCard">
+<h2>Rundenverlauf</h2>
+<div style="overflow-x:auto"><table id="history"></table></div>
+</section>
+
+<section class="card">
+<details>
+<summary>♠ Rommé-Regeln</summary>
+<p><b>Ziel:</b> Alle Karten auslegen und am Ende die wenigsten Punkte haben.</p>
+<ul>
+<li>Jeder bekommt 13 Karten, der Geber 14.</li>
+<li><b>Folge:</b> Mindestens 3 Karten hintereinander in derselben Farbe, z. B. ♥7 ♥8 ♥9.</li>
+<li><b>Satz:</b> 3 oder 4 gleiche Karten in verschiedenen Farben, z. B. ♠7 ♥7 ♦7.</li>
+<li>Beim ersten Auslegen muss man die eingestellte Mindestpunktzahl erreichen.</li>
+<li>Danach darf man auch an liegende Karten anlegen.</li>
+<li>Ein Joker ersetzt eine fehlende Karte.</li>
+<li>Die Runde endet, wenn ein Spieler keine Karten mehr hat.</li>
+<li>Übrige Karten zählen als Strafpunkte.</li>
+</ul>
+<div class="values">
+<div>2 bis 10 = Kartenwert</div>
+<div>Bube, Dame, König = 10</div>
+<div>Ass = 11</div>
+<div>Joker = nach Spielerregel</div>
+</div>
+</details>
+</section>
+</main>
+
+<script>
+const standardRules=()=>({meld:40,joker:20,notOut:"points",hand:"double"});
+let state=JSON.parse(localStorage.getItem("rommeBest")||'{"players":[],"rounds":[]}');
+state.players.forEach(p=>p.rules={...standardRules(),...p.rules});
+
+const $=id=>document.getElementById(id);
+const esc=s=>{const d=document.createElement("div");d.textContent=s;return d.innerHTML};
+const save=()=>localStorage.setItem("rommeBest",JSON.stringify(state));
+const totals=()=>state.players.map((_,i)=>state.rounds.reduce((a,r)=>a+(r[i]||0),0));
+
+function ruleSelect(playerIndex,key,options){
+return `<select data-player="${playerIndex}" data-rule="${key}">
+${options.map(([v,t])=>`<option value="${v}" ${String(state.players[playerIndex].rules[key])===String(v)?"selected":""}>${t}</option>`).join("")}
+</select>`;
+}
+
+function render(){
+const t=totals();
+const order=state.players.map((p,i)=>({...p,i,total:t[i]})).sort((a,b)=>a.total-b.total);
+const dealer=state.players.length?state.rounds.length%state.players.length:-1;
+
+$("players").innerHTML=state.players.length?order.map((p,pos)=>`
+<div class="player">
+<div class="playerTop">
+<div class="rank ${pos===0&&state.rounds.length?'first':''}">${pos===0&&state.rounds.length?'👑':pos+1}</div>
+<div>
+<div class="name">${esc(p.name)} ${p.i===dealer?'<span class="dealer">Geber</span>':''}</div>
+<div class="meta">Erstes Auslegen ab ${p.rules.meld} Punkten · Joker ${p.rules.joker} Punkte</div>
+</div>
+<div class="total">${p.total}</div>
+</div>
+
+<details>
+<summary>⚙ Regeln für ${esc(p.name)}</summary>
+
+<div class="rule">
+<label>Erstes Auslegen</label>
+${ruleSelect(p.i,"meld",[[30,"Ab 30 Punkten"],[40,"Ab 40 Punkten"],[50,"Ab 50 Punkten"]])}
+<div class="help">${esc(p.name)} darf erst auslegen, wenn die ersten Karten zusammen mindestens diesen Wert haben. <b>Beispiel:</b> Bei 40 Punkten reichen 3 Könige nicht, weil sie nur 30 zählen.</div>
+</div>
+
+<div class="rule">
+<label>Joker auf der Hand</label>
+${ruleSelect(p.i,"joker",[[20,"20 Strafpunkte"],[30,"30 Strafpunkte"],[50,"50 Strafpunkte"]])}
+<div class="help">Bleibt am Rundenende ein Joker übrig, bekommt ${esc(p.name)} diese Punkte zusätzlich. <b>Beispiel:</b> 18 Kartenpunkte + 1 Joker bei 50 = <b>68 Punkte</b>.</div>
+</div>
+
+<div class="rule">
+<label>Gar nicht ausgelegt</label>
+${ruleSelect(p.i,"notOut",[["points","Normale Kartenpunkte"],["fixed100","Immer 100 Punkte"],["fixed150","Immer 150 Punkte"]])}
+<div class="help">Das gilt, wenn ${esc(p.name)} in der ganzen Runde nichts ausgelegt hat. Bei „immer 100“ ist es egal, ob die Karten nur 35 Punkte wert wären: Es werden <b>100 Punkte</b> eingetragen.</div>
+</div>
+
+<div class="rule">
+<label>Bei Hand-Rommé eines anderen</label>
+${ruleSelect(p.i,"hand",[["double","Meine Punkte verdoppeln"],["normal","Normal zählen"],["plus50","50 Punkte extra"]])}
+<div class="help">Gewinnt jemand mit Hand-Rommé, passiert bei ${esc(p.name)} genau das. <b>Beispiel:</b> 24 Punkte werden bei Verdoppeln zu <b>48</b>, bei 50 extra zu <b>74</b>.</div>
+</div>
+
+<div class="rule">
+<label>Wenn ${esc(p.name)} selbst Hand-Rommé macht</label>
+${ruleSelect(p.i,"handWin",[["zero","0 Punkte"],["minus50","50 Punkte Abzug"],["minus100","100 Punkte Abzug"]])}
+<div class="help">Normalerweise bekommt der Gewinner 0. Mit Abzug wird seine Gesamtpunktzahl sogar besser. <b>Beispiel:</b> Vorher 120 Punkte, Hand-Rommé mit 50 Abzug = danach <b>70 Punkte</b>.</div>
+</div>
+</details>
+</div>`).join(""):'<div class="empty">Füge mindestens 2 Spieler hinzu.</div>';
+
+document.querySelectorAll("[data-rule]").forEach(select=>{
+select.onchange=()=>{
+const p=state.players[select.dataset.player];
+const key=select.dataset.rule;
+p.rules[key]=["meld","joker"].includes(key)?Number(select.value):select.value;
+save();render();
+};
+});
+
+$("roundCard").classList.toggle("hidden",state.players.length<2);
+$("historyCard").classList.toggle("hidden",!state.rounds.length);
+$("roundTitle").textContent="Runde "+(state.rounds.length+1)+" eintragen";
+
+const oldWinner=$("winner").value;
+$("winner").innerHTML=state.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join("");
+if(oldWinner!==""&&state.players[oldWinner])$("winner").value=oldWinner;
+
+$("scores").innerHTML=state.players.map((p,i)=>`
+<div class="scoreBox">
+<b>${esc(p.name)}</b>
+<div class="scoreGrid">
+<label>Kartenpunkte ohne Joker
+<input type="number" min="0" inputmode="numeric" placeholder="0" id="points-${i}"></label>
+<label>Übrige Joker
+<input type="number" min="0" inputmode="numeric" placeholder="0" id="jokers-${i}"></label>
+</div>
+<label class="check">
+<input type="checkbox" id="notOut-${i}">
+<span>Hat nichts ausgelegt
+<small>Dann gilt die persönliche Regel von ${esc(p.name)}: ${p.rules.notOut==="points"?"normale Kartenpunkte":p.rules.notOut==="fixed100"?"immer 100 Punkte":"immer 150 Punkte"}.</small></span>
+</label>
+</div>`).join("");
+
+document.querySelectorAll("#scores input,#winner,#hand").forEach(el=>el.oninput=preview);
+preview();
+
+$("history").innerHTML=
+"<tr><th>Runde</th>"+state.players.map(p=>`<th>${esc(p.name)}</th>`).join("")+"</tr>"+
+state.rounds.map((r,i)=>`<tr><td>${i+1}</td>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")+
+"<tr><th>Gesamt</th>"+t.map(v=>`<th>${v}</th>`).join("")+"</tr>";
+}
+
+function calculate(){
+const winner=Number($("winner").value||0);
+const hand=$("hand").checked;
+return state.players.map((p,i)=>{
+if(i===winner){
+if(!hand)return 0;
+if(p.rules.handWin==="minus50")return -50;
+if(p.rules.handWin==="minus100")return -100;
+return 0;
+}
+let points=Math.max(0,Number($("points-"+i)?.value)||0);
+const jokers=Math.max(0,Number($("jokers-"+i)?.value)||0);
+points+=jokers*p.rules.joker;
+
+if($("notOut-"+i)?.checked){
+if(p.rules.notOut==="fixed100")points=100+jokers*p.rules.joker;
+if(p.rules.notOut==="fixed150")points=150+jokers*p.rules.joker;
+}
+if(hand){
+if(p.rules.hand==="double")points*=2;
+if(p.rules.hand==="plus50")points+=50;
+}
+return points;
+});
+}
+function preview(){
+if(state.players.length<2)return;
+const result=calculate();
+$("preview").textContent="Ergebnis dieser Runde: "+
+state.players.map((p,i)=>`${p.name} ${result[i]>0?"+":""}${result[i]}`).join(" · ");
+}
+
+$("add").onclick=()=>{
+const name=$("newName").value.trim();
+if(!name||state.players.length>=6)return;
+state.players.push({name,rules:{...standardRules(),handWin:"zero"}});
+state.rounds.forEach(r=>r.push(0));
+$("newName").value="";save();render();$("newName").focus();
+};
+$("newName").onkeydown=e=>{if(e.key==="Enter")$("add").click()};
+$("saveRound").onclick=()=>{
+state.rounds.push(calculate());save();render();
+window.scrollTo({top:0,behavior:"smooth"});
+};
+$("undo").onclick=()=>{state.rounds.pop();save();render()};
+$("reset").onclick=()=>{
+if(confirm("Alle Punkte löschen? Spieler und Regeln bleiben.")){
+state.rounds=[];save();render();
+}
+};
+render();
+</script>
+</body>
+</html>
